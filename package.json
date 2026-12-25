@@ -1,0 +1,17 @@
+{
+  "name": "nexora-pos-homeopathic",
+  "version": "2.6.0",
+  "description": "Nexora Hemopathic \u2014 Pharmacy & Clinic POS v2.6 (Capacitor Android Wrapper)",
+  "scripts": {
+    "prepare:www": "node scripts/prepare_www.js",
+    "apply:android": "node scripts/apply_android_icon.js",
+    "cap:sync": "npm run prepare:www && npx cap sync android && npm run apply:android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/filesystem": "^6.0.0",
+    "@capacitor/share": "^6.0.0"
+  }
+}

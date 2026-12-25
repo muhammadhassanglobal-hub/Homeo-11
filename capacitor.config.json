@@ -1,0 +1,13 @@
+{
+  "appId": "com.nexorapos.homeopathic",
+  "appName": "Nexora Hemopathic",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}
