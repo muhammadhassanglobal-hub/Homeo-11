@@ -1,0 +1,56 @@
+name: Build Android APK (Nexora Hemopathic v3.6)
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Install Capacitor 6 Dependencies & Share Plugins
+        run: npm install
+
+      - name: Prepare Mobile-Optimized Web Assets (www/)
+        run: npm run prepare:www
+
+      - name: Add Android Platform & Sync Capacitor
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Apply Custom App Icon & Cleartext Traffic Permission
+        run: node scripts/apply_android_icon.js
+
+      - name: Build Android APK with Gradle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Rename APK Artifact
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Nexora_Hemopathic_v3.6.apk
+
+      - name: Upload Android APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nexora_Hemopathic_v3.6_Android_APK
+          path: Nexora_Hemopathic_v3.6.apk
