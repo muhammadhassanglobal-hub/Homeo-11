@@ -1,0 +1,82 @@
+name: Build Windows EXE & Installer (Nexora Hemopathic v3.6)
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python Dependencies & PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Compile Fast Installed App Folder (--onedir for Windows Setup)
+        run: |
+          pyinstaller --noconfirm --onedir --noconsole `
+            --name "Nexora_Hemopathic_v3.6" `
+            --icon "assets\app-icon.ico" `
+            --add-data "frontend;frontend" `
+            --add-data "assets;assets" `
+            --hidden-import "uvicorn.logging" `
+            --hidden-import "uvicorn.loops" `
+            --hidden-import "uvicorn.loops.auto" `
+            --hidden-import "uvicorn.protocols" `
+            --hidden-import "uvicorn.protocols.http" `
+            --hidden-import "uvicorn.protocols.http.auto" `
+            --hidden-import "uvicorn.protocols.websockets" `
+            --hidden-import "uvicorn.protocols.websockets.auto" `
+            --hidden-import "uvicorn.lifespan" `
+            --hidden-import "uvicorn.lifespan.on" `
+            --hidden-import "pymysql" `
+            desktop_launcher.py
+
+      - name: Install Inno Setup & Build Proper Windows Setup.exe Installer
+        run: |
+          choco install innosetup -y
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer_nexora.iss
+
+      - name: Compile Standalone Portable EXE (--onefile)
+        run: |
+          pyinstaller --noconfirm --onefile --noconsole `
+            --distpath "dist_portable" `
+            --name "Nexora_Hemopathic_v3.6_Portable" `
+            --icon "assets\app-icon.ico" `
+            --add-data "frontend;frontend" `
+            --add-data "assets;assets" `
+            --hidden-import "uvicorn.logging" `
+            --hidden-import "uvicorn.loops" `
+            --hidden-import "uvicorn.loops.auto" `
+            --hidden-import "uvicorn.protocols" `
+            --hidden-import "uvicorn.protocols.http" `
+            --hidden-import "uvicorn.protocols.http.auto" `
+            --hidden-import "uvicorn.protocols.websockets" `
+            --hidden-import "uvicorn.protocols.websockets.auto" `
+            --hidden-import "uvicorn.lifespan" `
+            --hidden-import "uvicorn.lifespan.on" `
+            --hidden-import "pymysql" `
+            desktop_launcher.py
+
+      - name: Upload Proper Windows Setup Installer Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nexora_Hemopathic_v3.6_Windows_Setup_Installer
+          path: dist_installer/Nexora_Hemopathic_v3.6_Setup.exe
+
+      - name: Upload Portable EXE Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nexora_Hemopathic_v3.6_Portable_EXE
+          path: dist_portable/Nexora_Hemopathic_v3.6_Portable.exe
